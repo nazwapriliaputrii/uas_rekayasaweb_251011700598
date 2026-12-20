@@ -42,3 +42,8 @@ Route::middleware('role:pelamar')->group(function () {
     Route::post('cv', [PelamarController::class, 'simpanCv'])->name('cv.update');
 });
 Route::get('pelamar/{pelamar}/cv', [PelamarController::class, 'unduh'])->name('cv.unduh');
+Route::middleware('auth')->get('/api-token', function () {
+    $user = auth()->user();
+    $user->tokens()->where('name', 'dashboard')->delete();
+    return response()->json(['token' => $user->createToken('dashboard')->plainTextToken]);
+})->name('api.token');

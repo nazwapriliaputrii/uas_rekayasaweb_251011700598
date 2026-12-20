@@ -1,0 +1,399 @@
+{
+    "info":  {
+                 "name":  "KarirKampus API - uas_rekayasaweb_251011700598",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "auth":  {
+                 "type":  "bearer",
+                 "bearer":  [
+                                {
+                                    "key":  "token",
+                                    "type":  "string",
+                                    "value":  "{{token}}"
+                                }
+                            ]
+             },
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://127.0.0.1:8000/api/v1"
+                     },
+                     {
+                         "key":  "token",
+                         "value":  ""
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "Login",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/login",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"email\":\"pelamar1@karirkampus.test\",\"password\":\"password\"}"
+                                              },
+                                     "auth":  {
+                                                  "type":  "noauth"
+                                              }
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "POST",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "Content-Type",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/login",
+                                                                  "body":  {
+                                                                               "mode":  "raw",
+                                                                               "raw":  "{\"email\":\"pelamar1@karirkampus.test\",\"password\":\"password\"}"
+                                                                           },
+                                                                  "auth":  {
+                                                                               "type":  "noauth"
+                                                                           }
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Login berhasil.\",\"data\":{\"token\":\"1|abcdef...\",\"token_type\":\"Bearer\",\"user\":{\"id\":3,\"name\":\"Pelamar 1\",\"email\":\"pelamar1@karirkampus.test\",\"role\":\"pelamar\"}}}"
+                                      }
+                                  ],
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.collectionVariables.set(\"token\", pm.response.json().data.token);"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ]
+                 },
+                 {
+                     "name":  "Profil Saya",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/me"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "GET",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/me"
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Profil pengguna.\",\"data\":{\"id\":3,\"name\":\"Pelamar 1\",\"email\":\"pelamar1@karirkampus.test\",\"role\":\"pelamar\"}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Daftar Lowongan (filter + pagination)",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan?q=Staff\u0026jenis=kerja\u0026status=buka\u0026per_page=5\u0026page=1"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "GET",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan?q=Staff\u0026jenis=kerja\u0026status=buka\u0026per_page=5\u0026page=1"
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Daftar lowongan.\",\"data\":{\"items\":[{\"id\":1,\"judul\":\"Staff Teknologi\",\"deskripsi\":\"Dibutuhkan staff.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-01-19 11:44:00\",\"status\":\"buka\",\"perusahaan\":\"PT Maju Teknologi\",\"bidang\":\"Teknologi\",\"jumlah_lamaran\":1}],\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":5,\"total\":1}}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Detail Lowongan",
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan/1"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "GET",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan/1"
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Detail lowongan.\",\"data\":{\"id\":1,\"judul\":\"Staff Teknologi\",\"deskripsi\":\"Dibutuhkan staff.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-01-19 11:44:00\",\"status\":\"buka\",\"perusahaan\":\"PT Maju Teknologi\",\"bidang\":\"Teknologi\",\"jumlah_lamaran\":1}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Tambah Lowongan (login sebagai perusahaan)",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"bidang_id\":1,\"judul\":\"Staff Baru\",\"deskripsi\":\"Uji API\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-02-01 10:00:00\"}"
+                                              }
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "201 Created",
+                                          "originalRequest":  {
+                                                                  "method":  "POST",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "Content-Type",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan",
+                                                                  "body":  {
+                                                                               "mode":  "raw",
+                                                                               "raw":  "{\"bidang_id\":1,\"judul\":\"Staff Baru\",\"deskripsi\":\"Uji API\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-02-01 10:00:00\"}"
+                                                                           }
+                                                              },
+                                          "status":  "Created",
+                                          "code":  201,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Lowongan berhasil dibuat.\",\"data\":{\"id\":1,\"judul\":\"Staff Teknologi\",\"deskripsi\":\"Dibutuhkan staff.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-01-19 11:44:00\",\"status\":\"buka\",\"perusahaan\":\"PT Maju Teknologi\",\"bidang\":\"Teknologi\",\"jumlah_lamaran\":1}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Ubah Lowongan (login sebagai perusahaan)",
+                     "request":  {
+                                     "method":  "PUT",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    },
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan/1",
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\"bidang_id\":1,\"judul\":\"Staff Teknologi Senior\",\"deskripsi\":\"Diubah.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-02-15 10:00:00\"}"
+                                              }
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "PUT",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 },
+                                                                                 {
+                                                                                     "key":  "Content-Type",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan/1",
+                                                                  "body":  {
+                                                                               "mode":  "raw",
+                                                                               "raw":  "{\"bidang_id\":1,\"judul\":\"Staff Teknologi Senior\",\"deskripsi\":\"Diubah.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-02-15 10:00:00\"}"
+                                                                           }
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Lowongan berhasil diubah.\",\"data\":{\"id\":1,\"judul\":\"Staff Teknologi\",\"deskripsi\":\"Dibutuhkan staff.\",\"jenis\":\"kerja\",\"batas_waktu\":\"2027-01-19 11:44:00\",\"status\":\"buka\",\"perusahaan\":\"PT Maju Teknologi\",\"bidang\":\"Teknologi\",\"jumlah_lamaran\":1}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Hapus Lowongan (login sebagai perusahaan)",
+                     "request":  {
+                                     "method":  "DELETE",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan/1"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "DELETE",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan/1"
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Lowongan berhasil dihapus.\",\"data\":null}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Lamar Lowongan - aturan bisnis (login sebagai pelamar)",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/lowongan/2/lamar"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "201 Created",
+                                          "originalRequest":  {
+                                                                  "method":  "POST",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/lowongan/2/lamar"
+                                                              },
+                                          "status":  "Created",
+                                          "code":  201,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Lamaran berhasil dikirim.\",\"data\":{\"id\":12,\"status\":\"menunggu\"}}"
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "Logout",
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Accept",
+                                                        "value":  "application/json"
+                                                    }
+                                                ],
+                                     "url":  "{{base_url}}/logout"
+                                 },
+                     "response":  [
+                                      {
+                                          "name":  "200 OK",
+                                          "originalRequest":  {
+                                                                  "method":  "POST",
+                                                                  "header":  [
+                                                                                 {
+                                                                                     "key":  "Accept",
+                                                                                     "value":  "application/json"
+                                                                                 }
+                                                                             ],
+                                                                  "url":  "{{base_url}}/logout"
+                                                              },
+                                          "status":  "OK",
+                                          "code":  200,
+                                          "header":  [
+
+                                                     ],
+                                          "body":  "{\"success\":true,\"message\":\"Logout berhasil.\",\"data\":null}"
+                                      }
+                                  ]
+                 }
+             ]
+}
