@@ -77,4 +77,4 @@ Mencakup login, otorisasi role (403), CRUD, endpoint API (200/201/401/403/404/42
 ## Deployment
 Konfigurasi produksi: `APP_ENV=production`, `APP_DEBUG=false`, lalu `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize`, dan `php artisan storage:link`.
 
-Alamat aplikasi: (isi setelah deploy)
+Alamat aplikasi: 
