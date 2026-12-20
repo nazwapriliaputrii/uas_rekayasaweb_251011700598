@@ -1,58 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KarirKampus - Portal Lowongan Kerja & Magang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyek UAS Rekayasa Web (Laravel 13), Universitas Pamulang.
 
-## About Laravel
+- Nama: Nazwa Aprilia Putri
+- NIM: 251011700598
+- Digit terakhir NIM: 8
+- Tema: **KarirKampus** (Portal Lowongan Kerja & Magang)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Deskripsi
+Aplikasi web yang mempertemukan perusahaan dan pelamar. Perusahaan memasang lowongan, pelamar mengunggah CV dan melamar, admin mengelola data bidang.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
+- Registrasi, login, logout (Laravel Breeze) dan pengalihan dashboard sesuai role
+- Tiga role: admin, perusahaan, pelamar, dibatasi middleware `role` (akses tidak sah menghasilkan 403)
+- CRUD Lowongan dan CRUD Bidang (pagination dan pencarian)
+- Upload CV (PDF, maks. 2 MB) ke disk privat, hanya dapat diunduh pemilik dan admin
+- Aturan bisnis lamaran (memakai `DB::transaction`): satu pelamar hanya sekali melamar per lowongan, lowongan otomatis tutup setelah batas waktu, perusahaan hanya melihat lamaran pada lowongannya sendiri
+- RESTful API `/api/v1` dengan Sanctum, API Resource, dan format JSON `success`, `message`, `data`
+- Dashboard yang memanggil API lewat `fetch` (ada indikator loading dan penanganan galat)
+- Koleksi Postman di `docs/postman_collection.json` (9 request)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalasi
 
-## Learning Laravel
+    git clone <url-repo>
+    cd uas_rekayasaweb_251011700598
+    composer install
+    copy .env.example .env
+    php artisan key:generate
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Buat database `uas_rekayasaweb`, atur `DB_*` di `.env`, lalu:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+    php artisan migrate:fresh --seed
+    npm install
+    npm run build
+    php artisan serve
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Akun Uji
+Semua akun berpassword `password`.
 
-## Agentic Development
+| Role | Email |
+|---|---|
+| Admin | admin@karirkampus.test |
+| Perusahaan | perusahaan1@karirkampus.test |
+| Pelamar | pelamar1@karirkampus.test |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## ERD
+Lihat `docs/erd.png`.
 
-```bash
-composer require laravel/boost --dev
+## Analisis Keamanan
+| Ancaman | Penanganan | Letak kode |
+|---|---|---|
+| CSRF | Token `@csrf` pada semua form, middleware CSRF bawaan Laravel pada rute web | `resources/views/**` (setiap form POST) |
+| XSS | Output Blade di-escape dengan `{{ }}`, data dari API ditampilkan lewat `textContent` | `resources/views/**`, `dashboard.blade.php` |
+| SQL Injection | Query lewat Eloquent/Query Builder (parameter ter-bind), tanpa SQL mentah | `app/Http/Controllers/*`, `app/Http/Controllers/Api/V1/*` |
+| Password | Di-hash lewat cast `hashed` | `app/Models/User.php` (`casts()`) |
+| Mass assignment | Semua model memakai `$fillable` | `app/Models/*` |
+| Brute force | Login web dibatasi `RateLimiter` Breeze (5 percobaan), login API memakai `throttle:5,1` | `app/Http/Requests/Auth/LoginRequest.php`, `routes/api.php` |
+| Otorisasi | Middleware `role` dan pengecekan kepemilikan data | `app/Http/Middleware/RoleMiddleware.php`, `LowonganController::izin()` |
+| Berkas sensitif | CV di disk privat, unduhan dibatasi pemilik dan admin | `PelamarController::simpanCv()` dan `unduh()` |
 
-php artisan boost:install
-```
+## Dokumentasi Debugging
+| No | Gejala | Penyebab | Perbaikan |
+|---|---|---|---|
+| 1 | Halaman `/pelamar/dashboard` galat 500 `ParseError: unexpected identifier "datang"` | Saat mengganti teks di `dashboard.blade.php`, sisa kurung `{{ __() }}` bawaan Breeze tercampur dengan kode baru | Menulis ulang baris tersebut dengan `Selamat datang, {{ auth()->user()->name }}`, lalu `php artisan view:clear` |
+| 2 | Halaman `/profile` galat `Cannot declare class PelamarController, because the name is already in use` | Kode PelamarController tidak sengaja tertempel di `ProfileController.php`. Pengecekan `Select-String -Pattern "^class "` memperlihatkan nama kelas tidak cocok dengan nama berkas | Mengembalikan `ProfileController.php` ke isi aslinya, lalu `php artisan optimize:clear` |
+| 3 | Halaman `/cv` galat `Call to undefined method PelamarController::cv()` | `PelamarController.php` masih berisi kerangka kosong sehingga metode `cv()` tidak ada | Mengisi `PelamarController` (metode `cv`, `simpanCv`, `unduh`) dan `CvRequest` |
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pencegahan N+1: semua daftar lowongan memakai eager loading `with(['perusahaan','bidang'])` dan `withCount('lamaran')`.
 
-## Contributing
+## Pengujian
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+    php artisan test
 
-## Code of Conduct
+Mencakup login, otorisasi role (403), CRUD, endpoint API (200/201/401/403/404/422), dan aturan bisnis lamaran.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Deployment
+Konfigurasi produksi: `APP_ENV=production`, `APP_DEBUG=false`, lalu `composer install --no-dev --optimize-autoloader`, `php artisan migrate --force`, `php artisan optimize`, dan `php artisan storage:link`.
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Alamat aplikasi: (isi setelah deploy)
